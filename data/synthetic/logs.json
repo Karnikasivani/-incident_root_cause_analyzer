@@ -1,0 +1,92 @@
+[
+  {
+    "timestamp": "2024-01-15T10:00:00Z",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "Database connection timeout after 30000ms",
+    "trace_id": "abc123",
+    "host": "payment-pod-1",
+    "error_code": "DB_CONN_TIMEOUT"
+  },
+  {
+    "timestamp": "2024-01-15T10:00:05Z",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "Failed to process payment transaction: connection pool exhausted",
+    "trace_id": "abc124",
+    "host": "payment-pod-1",
+    "error_code": "POOL_EXHAUSTED"
+  },
+  {
+    "timestamp": "2024-01-15T10:00:10Z",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "Payment transaction rollback executed due to DB failure",
+    "trace_id": "abc125",
+    "host": "payment-pod-2",
+    "error_code": "TXN_ROLLBACK"
+  },
+  {
+    "timestamp": "2024-01-15T09:58:00Z",
+    "service": "postgres-db",
+    "level": "WARN",
+    "message": "Max connections reached: 100/100 active connections",
+    "trace_id": "db001",
+    "host": "postgres-primary",
+    "error_code": "MAX_CONN_REACHED"
+  },
+  {
+    "timestamp": "2024-01-15T09:57:30Z",
+    "service": "postgres-db",
+    "level": "ERROR",
+    "message": "Slow query detected: SELECT * FROM transactions took 28000ms",
+    "trace_id": "db002",
+    "host": "postgres-primary",
+    "error_code": "SLOW_QUERY"
+  },
+  {
+    "timestamp": "2024-01-15T09:56:00Z",
+    "service": "api-gateway",
+    "level": "WARN",
+    "message": "High latency detected on /api/payments: P99=25000ms",
+    "trace_id": "gw001",
+    "host": "gateway-pod-1",
+    "error_code": "HIGH_LATENCY"
+  },
+  {
+    "timestamp": "2024-01-15T10:01:00Z",
+    "service": "api-gateway",
+    "level": "ERROR",
+    "message": "Circuit breaker OPEN for payment-service after 10 failures",
+    "trace_id": "gw002",
+    "host": "gateway-pod-1",
+    "error_code": "CIRCUIT_OPEN"
+  },
+  {
+    "timestamp": "2024-01-15T10:02:00Z",
+    "service": "order-service",
+    "level": "ERROR",
+    "message": "Payment service unavailable, order checkout failing",
+    "trace_id": "ord001",
+    "host": "order-pod-1",
+    "error_code": "DOWNSTREAM_UNAVAILABLE"
+  },
+  {
+    "timestamp": "2024-01-15T09:55:00Z",
+    "service": "postgres-db",
+    "level": "INFO",
+    "message": "Autovacuum triggered on transactions table (dead tuples: 8500000)",
+    "trace_id": "db003",
+    "host": "postgres-primary",
+    "error_code": null
+  },
+  {
+    "timestamp": "2024-01-15T09:54:00Z",
+    "service": "postgres-db",
+    "level": "WARN",
+    "message": "Table bloat detected: transactions table at 85% bloat ratio",
+    "trace_id": "db004",
+    "host": "postgres-primary",
+    "error_code": "TABLE_BLOAT"
+  }
+]

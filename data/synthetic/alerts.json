@@ -1,0 +1,47 @@
+[
+  {
+    "alert_id": "ALT-001",
+    "timestamp": "2024-01-15T09:58:30Z",
+    "severity": "CRITICAL",
+    "service": "postgres-db",
+    "title": "Database Connection Pool Exhausted",
+    "description": "Active DB connections reached maximum limit of 100. New connections are being rejected.",
+    "labels": {"team": "platform", "env": "production"}
+  },
+  {
+    "alert_id": "ALT-002",
+    "timestamp": "2024-01-15T10:00:00Z",
+    "severity": "CRITICAL",
+    "service": "payment-service",
+    "title": "Payment Service High Error Rate",
+    "description": "Error rate for payment-service exceeded 90% threshold. SLO breach imminent.",
+    "labels": {"team": "payments", "env": "production"}
+  },
+  {
+    "alert_id": "ALT-003",
+    "timestamp": "2024-01-15T10:01:00Z",
+    "severity": "HIGH",
+    "service": "api-gateway",
+    "title": "Circuit Breaker Open - Payment Service",
+    "description": "Circuit breaker for payment-service has opened after 10 consecutive failures.",
+    "labels": {"team": "platform", "env": "production"}
+  },
+  {
+    "alert_id": "ALT-004",
+    "timestamp": "2024-01-15T09:57:00Z",
+    "severity": "HIGH",
+    "service": "postgres-db",
+    "title": "Database Query Latency Spike",
+    "description": "P99 query latency spiked to 28000ms, baseline is 120ms. Possible lock contention or table bloat.",
+    "labels": {"team": "platform", "env": "production"}
+  },
+  {
+    "alert_id": "ALT-005",
+    "timestamp": "2024-01-15T10:02:00Z",
+    "severity": "HIGH",
+    "service": "order-service",
+    "title": "Order Checkout Failures",
+    "description": "Order checkout success rate dropped to 5% due to payment service dependency failure.",
+    "labels": {"team": "orders", "env": "production"}
+  }
+]

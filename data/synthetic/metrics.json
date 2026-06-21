@@ -1,0 +1,106 @@
+[
+  {
+    "timestamp": "2024-01-15T09:50:00Z",
+    "service": "postgres-db",
+    "metric": "db_active_connections",
+    "value": 45,
+    "unit": "count",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:53:00Z",
+    "service": "postgres-db",
+    "metric": "db_active_connections",
+    "value": 78,
+    "unit": "count",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:56:00Z",
+    "service": "postgres-db",
+    "metric": "db_active_connections",
+    "value": 95,
+    "unit": "count",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:58:00Z",
+    "service": "postgres-db",
+    "metric": "db_active_connections",
+    "value": 100,
+    "unit": "count",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:50:00Z",
+    "service": "postgres-db",
+    "metric": "db_query_latency_ms",
+    "value": 120,
+    "unit": "ms",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:55:00Z",
+    "service": "postgres-db",
+    "metric": "db_query_latency_ms",
+    "value": 8500,
+    "unit": "ms",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:57:00Z",
+    "service": "postgres-db",
+    "metric": "db_query_latency_ms",
+    "value": 28000,
+    "unit": "ms",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:50:00Z",
+    "service": "payment-service",
+    "metric": "http_request_latency_ms",
+    "value": 200,
+    "unit": "ms",
+    "host": "payment-pod-1"
+  },
+  {
+    "timestamp": "2024-01-15T09:57:00Z",
+    "service": "payment-service",
+    "metric": "http_request_latency_ms",
+    "value": 12000,
+    "unit": "ms",
+    "host": "payment-pod-1"
+  },
+  {
+    "timestamp": "2024-01-15T10:00:00Z",
+    "service": "payment-service",
+    "metric": "http_error_rate",
+    "value": 0.92,
+    "unit": "ratio",
+    "host": "payment-pod-1"
+  },
+  {
+    "timestamp": "2024-01-15T09:50:00Z",
+    "service": "payment-service",
+    "metric": "http_error_rate",
+    "value": 0.01,
+    "unit": "ratio",
+    "host": "payment-pod-1"
+  },
+  {
+    "timestamp": "2024-01-15T09:54:00Z",
+    "service": "postgres-db",
+    "metric": "db_cpu_usage_percent",
+    "value": 45,
+    "unit": "percent",
+    "host": "postgres-primary"
+  },
+  {
+    "timestamp": "2024-01-15T09:57:00Z",
+    "service": "postgres-db",
+    "metric": "db_cpu_usage_percent",
+    "value": 98,
+    "unit": "percent",
+    "host": "postgres-primary"
+  }
+]
