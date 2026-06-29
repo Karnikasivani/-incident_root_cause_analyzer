@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+
+  # ─────────────────────────────────────────────
+  # Python AI Engine  (LangChain + LangGraph)
+  # ─────────────────────────────────────────────
+  ai-engine:
+    build:
+      context: ./python-ai-layer
+      dockerfile: Dockerfile
+    container_name: ai-engine
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./python-ai-layer/.env
+    volumes:
+      - ./data:/app/data:ro
+      - chroma_data:/app/rag/chroma_db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rca-net
+
+  # ─────────────────────────────────────────────
+  # Service 1 — Incident Ingestion  :8081
+  # ─────────────────────────────────────────────
+  incident-ingestion-service:
+    build:
+      context: ./java-backend/incident-ingestion-service
+      dockerfile: Dockerfile
+    container_name: incident-ingestion-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      ai-engine:
+        condition: service_healthy
+    networks:
+      - rca-net
+
+  # ─────────────────────────────────────────────
+  # Service 2 — Analysis Orchestrator  :8082
+  # ─────────────────────────────────────────────
+  analysis-orchestrator-service:
+    build:
+      context: ./java-backend/analysis-orchestrator-service
+      dockerfile: Dockerfile
+    container_name: analysis-orchestrator-service
+    ports:
+      - "8082:8082"
+    environment:
+      - AI_ENGINE_BASE_URL=http://ai-engine:8000
+    depends_on:
+      ai-engine:
+        condition: service_healthy
+    networks:
+      - rca-net
+
+  # ─────────────────────────────────────────────
+  # Service 3 — Incident Report  :8083
+  # ─────────────────────────────────────────────
+  incident-report-service:
+    build:
+      context: ./java-backend/incident-report-service
+      dockerfile: Dockerfile
+    container_name: incident-report-service
+    ports:
+      - "8083:8083"
+    networks:
+      - rca-net
+
+volumes:
+  chroma_data:
+
+networks:
+  rca-net:
+    driver: bridge

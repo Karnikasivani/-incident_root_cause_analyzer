@@ -1,0 +1,280 @@
+{
+  "info": {
+    "name": "AI-Powered Incident Root Cause Analyzer",
+    "description": "End-to-end demo collection. Run in order: Step 1 → 8.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "ingestion_url", "value": "http://localhost:8081/api/v1" },
+    { "key": "orchestrator_url", "value": "http://localhost:8082/api/v1" },
+    { "key": "report_url", "value": "http://localhost:8083/api/v1" },
+    { "key": "ai_engine_url", "value": "http://localhost:8000" },
+    { "key": "incident_id", "value": "" },
+    { "key": "job_id", "value": "" },
+    { "key": "report_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Step 1 — Health Checks",
+      "item": [
+        {
+          "name": "AI Engine Health",
+          "request": {
+            "method": "GET",
+            "url": "{{ai_engine_url}}/health"
+          }
+        },
+        {
+          "name": "Ingestion Service Health",
+          "request": {
+            "method": "GET",
+            "url": "{{ingestion_url}}/../actuator/health"
+          }
+        },
+        {
+          "name": "Orchestrator Service Health",
+          "request": {
+            "method": "GET",
+            "url": "{{orchestrator_url}}/../actuator/health"
+          }
+        },
+        {
+          "name": "Report Service Health",
+          "request": {
+            "method": "GET",
+            "url": "{{report_url}}/../actuator/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 2 — Ingest Incident",
+      "item": [
+        {
+          "name": "POST Ingest Incident",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('incident_id', json.incidentId);",
+                  "pm.test('Incident created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{ingestion_url}}/incidents",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Payment Service Outage - DB Connection Exhaustion\",\n  \"description\": \"Payment service started returning 500 errors at 10:00 UTC. Multiple DB connection timeout errors observed. Order checkout failure rate hit 95%. Circuit breaker opened on api-gateway for payment-service.\",\n  \"rawLogs\": \"[{\\\"service\\\":\\\"payment-service\\\",\\\"level\\\":\\\"ERROR\\\",\\\"message\\\":\\\"DB connection timeout\\\"}]\",\n  \"rawMetrics\": \"[{\\\"service\\\":\\\"postgres-db\\\",\\\"metric\\\":\\\"db_active_connections\\\",\\\"value\\\":100}]\",\n  \"rawAlerts\": \"[{\\\"alert_id\\\":\\\"ALT-001\\\",\\\"severity\\\":\\\"CRITICAL\\\",\\\"title\\\":\\\"DB Connection Pool Exhausted\\\"}]\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET Incident by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{ingestion_url}}/incidents/{{incident_id}}"
+          }
+        },
+        {
+          "name": "GET All Incidents",
+          "request": {
+            "method": "GET",
+            "url": "{{ingestion_url}}/incidents"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 3 — Trigger AI Analysis",
+      "item": [
+        {
+          "name": "POST Start Analysis (HITL=true)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('job_id', json.jobId);",
+                  "pm.test('Analysis started', () => pm.response.to.have.status(200));",
+                  "console.log('Status:', json.status, '| Job ID:', json.jobId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{orchestrator_url}}/analysis/start",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"incidentId\": \"{{incident_id}}\",\n  \"description\": \"Payment service started returning 500 errors at 10:00 UTC. Multiple DB connection timeout errors observed. Circuit breaker opened on api-gateway.\",\n  \"useHitl\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "GET Job Status",
+          "request": {
+            "method": "GET",
+            "url": "{{orchestrator_url}}/analysis/jobs/{{job_id}}"
+          }
+        },
+        {
+          "name": "GET Job by Incident ID",
+          "request": {
+            "method": "GET",
+            "url": "{{orchestrator_url}}/analysis/incidents/{{incident_id}}/job"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 4 — Human-in-the-Loop Review",
+      "item": [
+        {
+          "name": "POST Approve Root Cause",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.test('Analysis completed', () => json.status === 'COMPLETED');",
+                  "console.log('Root Cause:', json.rootCause);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{orchestrator_url}}/analysis/jobs/{{job_id}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approved\": true,\n  \"feedback\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST Reject + Provide Feedback (re-runs RCA)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{orchestrator_url}}/analysis/jobs/{{job_id}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approved\": false,\n  \"feedback\": \"The root cause should focus on the autovacuum lock storm, not just connection exhaustion. Please re-analyze with that angle.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 5 — Create & Retrieve Report",
+      "item": [
+        {
+          "name": "POST Create Incident Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('report_id', json.id);",
+                  "pm.test('Report created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{report_url}}/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"incidentId\": \"{{incident_id}}\",\n  \"title\": \"Payment Service Outage - DB Connection Exhaustion\",\n  \"severity\": \"CRITICAL\",\n  \"rootCause\": \"PostgreSQL table bloat on the transactions table triggered an autovacuum lock storm, causing query latency to spike from 120ms to 28000ms, exhausting all 100 DB connections and cascading failures to payment-service, api-gateway, and order-service.\",\n  \"summary\": \"A critical production incident caused 95% checkout failure rate for ~8 minutes. Root cause was PostgreSQL autovacuum lock contention from table bloat.\",\n  \"causalChain\": [\n    \"transactions table reached 85% bloat ratio\",\n    \"Autovacuum triggered, acquiring aggressive locks\",\n    \"Query latency spiked: 120ms → 28000ms\",\n    \"DB connection pool exhausted (100/100)\",\n    \"payment-service: 92% error rate, DB timeouts\",\n    \"api-gateway circuit breaker opened after 10 failures\",\n    \"order-service: checkout success rate dropped to 5%\"\n  ],\n  \"affectedServices\": [\"payment-service\", \"postgres-db\", \"api-gateway\", \"order-service\"],\n  \"recommendedActions\": [\n    \"Kill idle-in-transaction sessions: SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE state = 'idle in transaction'\",\n    \"Run VACUUM ANALYZE transactions manually to complete bloat cleanup\",\n    \"Tune autovacuum: set autovacuum_vacuum_cost_delay = 2ms for high-traffic tables\",\n    \"Add missing index on transactions(created_at) to prevent full table scans\",\n    \"Increase pgbouncer pool_size from 20 to 50 per application node\",\n    \"Reset circuit breaker after DB stabilizes\"\n  ],\n  \"preventionSteps\": [\n    \"Schedule weekly VACUUM ANALYZE on transactions table\",\n    \"Alert on table bloat ratio > 50%\",\n    \"Implement connection pooling via pgbouncer\",\n    \"Set statement_timeout = 30s to prevent long-running queries from holding connections\"\n  ],\n  \"analystApprovedBy\": \"analyst@company.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET Report by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{report_url}}/reports/{{report_id}}"
+          }
+        },
+        {
+          "name": "GET Report by Incident ID",
+          "request": {
+            "method": "GET",
+            "url": "{{report_url}}/reports/incident/{{incident_id}}"
+          }
+        },
+        {
+          "name": "GET Recommended Actions",
+          "request": {
+            "method": "GET",
+            "url": "{{report_url}}/reports/{{report_id}}/actions"
+          }
+        },
+        {
+          "name": "GET All Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{report_url}}/reports"
+          }
+        },
+        {
+          "name": "GET Reports by Severity (CRITICAL)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{report_url}}/reports?severity=CRITICAL",
+              "query": [{ "key": "severity", "value": "CRITICAL" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 6 — Direct AI Engine",
+      "item": [
+        {
+          "name": "POST Direct Analysis (no HITL)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{ai_engine_url}}/analyze",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"incident_id\": \"direct-test-001\",\n  \"description\": \"Database connection pool exhausted causing payment service failures\",\n  \"use_hitl\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "GET AI Engine Incident State",
+          "request": {
+            "method": "GET",
+            "url": "{{ai_engine_url}}/incident/direct-test-001"
+          }
+        },
+        {
+          "name": "GET SSE Stream (copy URL to browser)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{ai_engine_url}}/incident/stream-001/stream?description=Database connection pool exhausted",
+              "query": [{ "key": "description", "value": "Database connection pool exhausted" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

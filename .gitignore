@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+python-ai-layer/rag/chroma_db/
+python-ai-layer/.env
+
+# Java
+target/
+*.jar
+*.class
+.mvn/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
